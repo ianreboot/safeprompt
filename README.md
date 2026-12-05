@@ -212,7 +212,7 @@ curl -X POST https://api.safeprompt.dev/api/v1/validate \
 
 Both headers are required. `X-User-IP` is the end user's address, not your server's. `sensitivity` is optional; leave it out and your account default applies.
 
-More examples: [`examples/`](examples/): n8n, Zapier, conversations in one check, custom lists, IP reputation.
+More examples in [`examples/`](examples/): [n8n](examples/n8n/) and [Zapier](examples/zapier.md) (check a form message before AI reads it), conversations in one check, custom lists, IP reputation.
 
 ---
 

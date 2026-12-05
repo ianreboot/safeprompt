@@ -1,0 +1,215 @@
+{
+  "name": "SafePrompt: check a contact form message before AI reads it",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contact-form",
+        "options": {}
+      },
+      "id": "0f6f0c0e-1a2b-4c3d-8e4f-000000000001",
+      "name": "Contact form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "0f6f0c0e-1a2b-4c3d-8e4f-0000000000aa"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.safeprompt.dev/api/v1/validate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-User-IP",
+              "value": "={{ $json.body.ip || '0.0.0.0' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.body.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0f6f0c0e-1a2b-4c3d-8e4f-000000000002",
+      "name": "SafePrompt check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f6f0c0e-1a2b-4c3d-8e4f-0000000000c1",
+              "leftValue": "={{ $json.safe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0f6f0c0e-1a2b-4c3d-8e4f-000000000003",
+      "name": "Safe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "name",
+              "value": "={{ $('Contact form').item.json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "email",
+              "value": "={{ $('Contact form').item.json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "message",
+              "value": "={{ $('Contact form').item.json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0f6f0c0e-1a2b-4c3d-8e4f-000000000004",
+      "name": "Safe message: connect your AI, CRM or email step here",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "name",
+              "value": "={{ $('Contact form').item.json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "email",
+              "value": "={{ $('Contact form').item.json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "b3",
+              "name": "reason",
+              "value": "={{ $json.reasoning }}",
+              "type": "string"
+            },
+            {
+              "id": "b4",
+              "name": "threats",
+              "value": "={{ $json.threats.join(', ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0f6f0c0e-1a2b-4c3d-8e4f-000000000005",
+      "name": "Blocked: keep it away from AI, notify yourself if you like",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Contact form": {
+      "main": [
+        [
+          {
+            "node": "SafePrompt check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SafePrompt check": {
+      "main": [
+        [
+          {
+            "node": "Safe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe?": {
+      "main": [
+        [
+          {
+            "node": "Safe message: connect your AI, CRM or email step here",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Blocked: keep it away from AI, notify yourself if you like",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
